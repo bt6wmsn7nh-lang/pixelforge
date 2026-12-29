@@ -1,5 +1,5 @@
 "use strict";
-window.PF_VERSION = "v1.3.0";
+window.PF_VERSION = "v1.4.0";
 /* Paste the PixelForge Discord invite here when the server exists.
    Empty = Discord button hidden. */
 window.PF_DISCORD_INVITE = "https://discord.gg/TdgebjEhfW";
