@@ -1,5 +1,5 @@
 "use strict";
-window.PF_VERSION = "v1.4.0";
+window.PF_VERSION = "v1.5.0";
 /* Paste the PixelForge Discord invite here when the server exists.
    Empty = Discord button hidden. */
 window.PF_DISCORD_INVITE = "https://discord.gg/TdgebjEhfW";
@@ -138,7 +138,7 @@ var PF_NOTES = {
   n64:"3D classics — controller recommended",
   ps1:"Disc classics — .chd/.pbp work best",
   psp:"Experimental — needs browser threads + a strong device",
-  ps2:"Experimental — Play!.js browser experiment, desktop Chrome/Firefox best",
+  ps2:"Experimental — Play!.js: tap Play, then follow the 3 load steps",
   n3ds:"Experimental — needs browser threads + WebGL2, strong device only",
   gamecube:"Shelf only — no browser core yet (Dolphin on desktop plays these)",
   wii:"Shelf only — no browser core yet (Dolphin on desktop plays these)",

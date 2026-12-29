@@ -235,34 +235,107 @@ window.PFPlayer = (function () {
 
   /* PS2: EmulatorJS has no PS2 core. Play!.js (purei.org) is the real
      browser experiment: no BIOS needed, ISO/CSO/CHD/ISZ/BIN/ELF.
-     A local file cannot be handed across sites, so the player embeds
-     Play!.js and offers your file back for its picker. */
+     Researched v1.5.0: Play!.js has no URL/hash parameter or
+     postMessage API to receive a file — its own file picker is the
+     only way in, and browsers can't hand a local file across sites.
+     So don't dump the user on its info page ("What is this? …")
+     wondering why the game didn't load: walk the 3 steps in order.
+     The embedded player only opens after Step 1 (download), then
+     Step 2 points at the picker inside Play!.js. */
   function playPS2(game, warn) {
+    var fileName = game.fileName || (game.title + ".iso");
     warn.hidden = false;
-    warn.textContent = "PS2 is experimental: it runs in the Play!.js browser " +
-      "experiment (no BIOS needed). Browsers can't pass your local file to " +
-      "another site, so tap Download my game, then pick that file inside " +
-      "the player below. Desktop Chrome/Firefox + a strong device work " +
-      "best; many games will be slow or won't boot, and phones are " +
-      "usually too weak. Nothing is uploaded by PixelForge.";
+    warn.textContent = "PS2 is experimental (Play!.js, no BIOS needed). " +
+      "That Play!.js info page is only its start screen — your game " +
+      "isn't loaded until you pick the file inside it. Follow the " +
+      "3 steps below. Desktop Chrome/Firefox + a strong device work " +
+      "best; it has keyboard controls only, many games will be slow " +
+      "or won't boot, and phones are usually too weak.";
     var stage = document.getElementById("player-stage");
     stage.innerHTML = "";
     var wrap = document.createElement("div");
     wrap.className = "ps2-wrap";
-    var dl = document.createElement("a");
-    dl.className = "btn btn-primary";
-    dl.textContent = "⬇ Download my game file for the player";
-    dl.download = game.fileName || (game.title + ".iso");
+
+    function el(tag, cls, text) {
+      var e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text) e.textContent = text;
+      return e;
+    }
+
+    var steps = el("div", "ps2-steps");
+    steps.appendChild(el("h3", "", "Load " + game.title + " in 3 steps"));
+    var list = el("ol", "ps2-step-list");
+    var step1 = el("li", "ps2-active",
+      "Download your game file with the big button below. " +
+      "PixelForge can't pass it to Play!.js for you — nothing is uploaded.");
+    var step2 = el("li", "",
+      "In the white Play!.js player that opens, tap its file picker " +
+      "(“Choose File”, at the top — scroll up inside the player if " +
+      "you only see the info text) and pick " + fileName +
+      " from Downloads (on iPhone: Files → Downloads).");
+    var step3 = el("li", "",
+      "Wait for it to load, then tap the game screen and play with a " +
+      "keyboard (arrows = D-pad, Z = Cross, X = Circle, Enter = Start). " +
+      "Play!.js has no touch buttons.");
+    list.appendChild(step1);
+    list.appendChild(step2);
+    list.appendChild(step3);
+    steps.appendChild(list);
+
+    var dl = el("a", "btn btn-primary ps2-download",
+      "⬇ Step 1: Download " + fileName);
+    dl.download = fileName;
     blobUrl = URL.createObjectURL(game.blob);
     dl.href = blobUrl;
+    steps.appendChild(dl);
+
+    var status = el("p", "ps2-status",
+      "Step 1 of 3: tap the download button above.");
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    steps.appendChild(status);
+
+    var actions = el("div", "ps2-actions");
+    var openBtn = el("button", "btn btn-ghost",
+      "I already have the file — open the player");
+    openBtn.type = "button";
+    var fullTab = el("a", "btn btn-ghost",
+      "Open Play!.js full-screen instead ↗");
+    fullTab.href = "https://playjs.purei.org/";
+    fullTab.target = "_blank";
+    fullTab.rel = "noopener";
+    actions.appendChild(openBtn);
+    actions.appendChild(fullTab);
+    steps.appendChild(actions);
+    wrap.appendChild(steps);
+
     var frame = document.createElement("iframe");
     frame.className = "ps2-frame";
-    frame.src = "https://playjs.purei.org/";
     frame.title = "Play!.js PS2 emulator (experimental)";
     frame.allow = "gamepad; fullscreen; autoplay";
-    wrap.appendChild(dl);
+    frame.hidden = true; /* no src yet: don't land on the info page */
     wrap.appendChild(frame);
     stage.appendChild(wrap);
+
+    var opened = false;
+    function openPlayer() {
+      if (opened) return;
+      opened = true;
+      frame.src = "https://playjs.purei.org/";
+      frame.hidden = false;
+      step1.className = "";
+      step2.className = "ps2-active";
+      status.textContent = "Step 2 of 3: tap “Choose File” at the top " +
+        "inside the white Play!.js player below and pick " + fileName +
+        " from Downloads. Seeing the info text? Scroll up inside " +
+        "the player — the picker is above it.";
+      if (frame.scrollIntoView) {
+        frame.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+    dl.addEventListener("click", openPlayer);
+    openBtn.addEventListener("click", openPlayer);
   }
 
   return { play: play, stop: stop, retry: retry };
