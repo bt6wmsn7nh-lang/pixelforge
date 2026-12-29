@@ -1,5 +1,5 @@
 "use strict";
-/* PixelForge static server. Sends COOP/COEP so PSP threads can run. */
+/* PixelForge static server. Sends COOP/COEP so PSP/3DS threads can run. */
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
@@ -10,7 +10,7 @@ http.createServer((req, res) => {
   let urlPath = decodeURIComponent(req.url.split("?")[0]);
   if (urlPath === "/healthz") {
     res.writeHead(200, { "Content-Type": "application/json" });
-    return res.end(JSON.stringify({ ok: true, app: "PixelForge", version: "v1.0.0" }));
+    return res.end(JSON.stringify({ ok: true, app: "PixelForge", version: "v1.2.0" }));
   }
   if (urlPath === "/") urlPath = "/index.html";
   const file = path.normalize(path.join(ROOT, urlPath));

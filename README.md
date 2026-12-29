@@ -1,7 +1,25 @@
 # PixelForge
 
-A Backbone-style retro game library website: **NES · SNES · Game Boy ·
-Game Boy Color · GBA · PSP (experimental)**.
+A Backbone-style retro game library website with **105 system shelves**
+(v1.2.0): DS, PSP, GBA, PS2, SNES, GameCube, Wii, PS1, N64, NES, Genesis,
+GBC, GB, Dreamcast, Xbox, MAME, Saturn, Atari, Neo Geo, ZX Spectrum,
+Amiga, CPC, C64, TG16, CPS and dozens more.
+
+- **37 playable** in the browser via EmulatorJS cores (NES, SNES, GB/GBC,
+  GBA, DS, N64, Virtual Boy, Famicom Disk System, PS1, Genesis, Master
+  System, Game Gear, SG-1000, 32X, Saturn, TG16/PC Engine, SuperGrafx,
+  Neo Geo Pocket/Color, WonderSwan, Atari 2600/5200/7800/Jaguar/Lynx,
+  ColecoVision, Amiga 500, C64/PET/Plus4/VIC20, MAME, CPS1/CPS2, Neo Geo,
+  Interact Family Computer).
+- **4 experimental**: PSP and 3DS (browser threads + strong device),
+  PS2 (Play!.js), CPS3 (demanding arcade).
+- **64 shelf-only**: no browser core yet (GameCube, Wii, Dreamcast, Xbox,
+  ZX Spectrum, Amstrad CPC, MSX, Intellivision, Vectrex and many home
+  computers/consoles). Your files store on-device and Play hands them back
+  for a desktop emulator instead of pretending.
+- Shared extensions (.bin/.dsk/.iso…) ask which system, or use
+  **Add games** on a system's card. Arcade/MAME/CPS/Neo Geo zip sets stay
+  zipped. Some disc systems may need a BIOS file you own.
 
 - Add game files you own (picker or drag-and-drop, `.zip` supported).
   Files are stored in your browser (IndexedDB) and **never uploaded**.
@@ -10,6 +28,12 @@ Game Boy Color · GBA · PSP (experimental)**.
 - Free homebrew shelf links to makers. **No copyrighted ROMs are hosted.**
 - PSP needs browser threads: the included server sends COOP/COEP headers;
   on plain static hosts PSP likely won't start and is labelled experimental.
+- PS2 (v1.1.0): no EmulatorJS PS2 core exists, so PS2 uses the Play!.js
+  browser experiment (purei.org, no BIOS; ISO/CSO/CHD/ISZ/BIN/ELF you own
+  or free homebrew). Local files can't be handed across sites, so Play
+  offers your file back to pick inside the embedded player. Desktop
+  Chrome/Firefox + strong device only; many games slow or won't boot.
+  `.iso`/`.cso` adds ask PS2 vs PSP.
 
 ## Run
 `node index.js` then open http://localhost:8080 — or host the folder on

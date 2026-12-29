@@ -1,6 +1,6 @@
 {
   "name": "pixelforge",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "PixelForge — Backbone-style retro game library website. Your games stay on your device.",
   "main": "index.js",
   "scripts": { "start": "node index.js", "test": "node tests/test-site.js" },

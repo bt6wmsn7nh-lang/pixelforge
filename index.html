@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PixelForge — your retro game library</title>
-<meta name="description" content="PixelForge: a Backbone-style library for NES, SNES, Game Boy, Game Boy Color, GBA and PSP games you own, plus free homebrew. Your games stay on your device.">
+<meta name="description" content="PixelForge: a Backbone-style library with 105 system shelves — NES, SNES, Game Boy, GBA, DS, N64, PS1, Genesis, arcade and more playable in the browser, plus shelf-only systems. Your own games stay on your device.">
 <meta name="theme-color" content="#0b0721">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/base.css?v=1.0">
-<link rel="stylesheet" href="css/library.css?v=1.0">
-<link rel="stylesheet" href="css/player.css?v=1.0">
-<link rel="stylesheet" href="css/responsive.css?v=1.0">
+<link rel="stylesheet" href="css/base.css?v=1.2">
+<link rel="stylesheet" href="css/library.css?v=1.2">
+<link rel="stylesheet" href="css/player.css?v=1.2">
+<link rel="stylesheet" href="css/responsive.css?v=1.2">
 </head>
 <body>
 <header class="topbar">
@@ -35,8 +35,8 @@
   <section class="hero">
     <img class="hero-logo" src="assets/logo.svg" alt="PixelForge logo" width="104" height="104">
     <h1>Your games. Forged to play.</h1>
-    <p class="hero-sub">A Backbone-style library for <strong>NES · SNES · Game Boy · Game Boy Color · GBA · PSP</strong>.
-    Add game files you own — they stay on your device, never uploaded — and play with touch, keyboard, or a controller.</p>
+    <p class="hero-sub">A Backbone-style library with <strong>105 system shelves</strong> — DS, PSP, GBA, PS2, SNES, GameCube, Wii, PS1, N64, NES, Genesis, Dreamcast, Xbox, MAME, Saturn, Atari, Neo Geo, ZX Spectrum, Amiga, CPC, C64 and dozens more.
+    Add game files you own — they stay on your device, never uploaded — and play the ones with a browser core using touch, keyboard, or a controller.</p>
     <div class="hero-actions">
       <button id="hero-add-btn" class="btn btn-primary btn-big" type="button">Add your games</button>
       <a class="btn btn-ghost btn-big" href="#homebrew">Get free homebrew</a>
@@ -62,7 +62,7 @@
     <div id="filter-chips" class="chips" role="tablist" aria-label="Filter by system"></div>
     <div id="dropzone" class="dropzone" tabindex="0">
       <p><strong>Drop game files here</strong> or tap Add games</p>
-      <p class="muted">.nes · .sfc · .smc · .gb · .gbc · .gba · .iso · .cso · .pbp · .zip — stored only in this browser</p>
+      <p class="muted">105 systems supported as shelves. Tip: use <strong>Add games</strong> on a system's card below so shared extensions (.bin, .dsk, .iso…) land on the right shelf. Stored only in this browser.</p>
     </div>
     <p id="library-empty" class="empty">No games yet. Add a file above, or grab a free homebrew game below.</p>
     <div id="library-grid" class="card-grid"></div>
@@ -75,7 +75,17 @@
   </section>
 
   <section id="systems" class="shelf">
-    <h2>Systems</h2>
+    <div class="shelf-head">
+      <h2>Systems</h2>
+      <input id="systems-search" type="search" placeholder="Search 105 systems…" aria-label="Search systems">
+    </div>
+    <p id="systems-count" class="muted"></p>
+    <div id="systems-status" class="chips" role="tablist" aria-label="Filter systems by status">
+      <button class="chip on" type="button" data-status="all">All systems</button>
+      <button class="chip" type="button" data-status="playable">Playable</button>
+      <button class="chip" type="button" data-status="experimental">Experimental</button>
+      <button class="chip" type="button" data-status="shelf">No browser core</button>
+    </div>
     <div id="systems-grid" class="systems-grid"></div>
   </section>
 
@@ -86,7 +96,11 @@
     <details><summary>Controls</summary>
       <p>Keyboard: arrows move, Z/X are B/A, Enter is Start, Shift is Select. Touch controls appear on phones. Bluetooth/USB controllers work — press a button after the game starts. Save states, fullscreen and remapping are in the player menu.</p></details>
     <details><summary>PSP says experimental — why?</summary>
-      <p>The PSP core needs browser multi-threading, which needs special server headers (COOP/COEP) and a strong device. On hosts without those headers PSP games likely won't start; where they do, expect slowdowns. The other five systems run full speed almost anywhere.</p></details>
+      <p>The PSP core needs browser multi-threading, which needs special server headers (COOP/COEP) and a strong device. On hosts without those headers PSP games likely won't start; where they do, expect slowdowns. The cartridge systems run full speed almost anywhere.</p></details>
+    <details><summary>PS2 says experimental — why?</summary>
+      <p>There is no PS2 core in EmulatorJS. PixelForge PS2 uses Play!.js from purei.org, a real PlayStation 2 emulator experiment that runs in the browser with no BIOS file. It supports ISO, CSO, CHD, ISZ, BIN and ELF files you own, plus free homebrew. Because browsers cannot pass your local file to another site, Play shows a download button for your own file and you pick it inside the embedded player. Use recent desktop Chrome or Firefox on a strong computer: many games will run slowly or not boot at all, phones are usually too weak, and multi-GB ISOs may exceed browser storage. For full-speed PS2, a desktop emulator like PCSX2 is still the real answer.</p></details>
+    <details><summary>What does "no browser core" mean?</summary>
+      <p>Every system has a shelf for your own files, but only some have an emulator core that runs in a web browser. Playable systems run here; experimental ones (PSP, PS2, 3DS, CPS3) may be slow or need special server headers; shelf-only systems (GameCube, Wii, Dreamcast, Xbox and many home computers) store your files safely and hand them back for a desktop emulator — PixelForge won't pretend to play them. Some disc systems may also need a BIOS file from your own console.</p></details>
     <details><summary>Can I download games here?</summary>
       <p>No copyrighted ROMs are hosted or linked. The homebrew shelf links to free games from their makers; everything else is files you add yourself.</p></details>
   </section>
@@ -109,14 +123,14 @@
 </div>
 
 <input id="file-picker" type="file" multiple hidden
-  accept=".nes,.sfc,.smc,.gb,.gbc,.gba,.iso,.cso,.pbp,.zip">
+  accept=".2mg,.32x,.3ds,.a26,.a52,.a78,.adf,.app,.atr,.bin,.caq,.car,.cas,.ccc,.cci,.cdi,.cdt,.chd,.chf,.cia,.ciso,.cof,.col,.cpr,.crt,.cso,.cue,.cxi,.d64,.ddp,.dim,.dms,.do,.dsd,.dsi,.dsk,.elf,.fd,.fds,.fig,.fxe,.gam,.gb,.gba,.gbc,.gcm,.gcz,.gdi,.gen,.gg,.gtp,.hdf,.hfe,.img,.int,.ipf,.iso,.isz,.j64,.jag,.k7,.lnx,.md,.mgt,.min,.msa,.mtx,.mx1,.mx2,.mzf,.mzt,.n64,.nds,.nes,.ngage,.ngc,.ngp,.nib,.p,.pbp,.pce,.po,.prg,.rom,.rvz,.sap,.sc,.sdf,.sfc,.sg,.sgx,.smc,.smd,.sms,.sna,.ssd,.st,.st2,.stx,.sv,.swc,.t64,.tap,.trd,.txt,.tzx,.uef,.unf,.unif,.v64,.vb,.vboy,.vec,.vms,.wad,.wbfs,.woz,.ws,.wsc,.xdf,.xex,.xiso,.z3,.z4,.z5,.z64,.z8,.z80,.zblorb,.zip">
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="js/config.js?v=1.0"></script>
-<script src="js/store.js?v=1.0"></script>
-<script src="js/library.js?v=1.0"></script>
-<script src="js/player.js?v=1.0"></script>
-<script src="js/app.js?v=1.0"></script>
+<script src="js/config.js?v=1.2"></script>
+<script src="js/store.js?v=1.2"></script>
+<script src="js/library.js?v=1.2"></script>
+<script src="js/player.js?v=1.2"></script>
+<script src="js/app.js?v=1.2"></script>
 </body>
 </html>
