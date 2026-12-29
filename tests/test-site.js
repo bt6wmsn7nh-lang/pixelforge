@@ -75,10 +75,10 @@ ok(player.includes("EJS_startOnLoaded = true"), "auto-run on play");
 ok(player.includes("createObjectURL"), "local blob, never uploaded");
 ok(player.includes("crossOriginIsolated"), "psp thread warning");
 ok(player.includes("playjs.purei.org"), "ps2 playjs embed");
-ok(player.includes("Download my game file"), "ps2 file handoff honest");
+ok(player.includes("Step 1: Download"), "ps2 file handoff honest");
 ok(read("js/library.js").includes("could be PSP or PS2"), "iso/cso system picker");
 ok(read("css/player.css").includes(".ps2-frame"), "ps2 frame css");
-ok(config.includes("v1.4.0"), "version 1.4");
+ok(config.includes("v1.5.0"), "version 1.5");
 const lib = read("js/library.js");
 ok(lib.includes("JSZip"), "zip support");
 const storeSrc = read("js/store.js");
@@ -86,7 +86,7 @@ ok(storeSrc.includes("indexedDB"), "on-device storage");
 ok(html.includes("storage-note"), "storage fallback banner");
 ok(!read("js/app.js").includes("storage unavailable"), "no dead-end storage toast");
 ok(read("js/app.js").includes("showStorageNotice"), "fallback notice wired");
-ok(html.includes("?v=1.4") && !html.includes("?v=1.3"), "cache-bust 1.4");
+ok(html.includes("?v=1.5") && !html.includes("?v=1.4"), "cache-bust 1.5");
 
 /* v1.3.0: storage fallback for real — no IndexedDB.
    localStorage saves small games; blocked localStorage = memory,
@@ -234,6 +234,79 @@ async function playerFallbackTests() {
   ok(els["player"].hidden === true, "stop hides player");
 }
 
-Promise.all([storeFallbackTests(), playerFallbackTests()]).then(() => {
+/* v1.5.0: PS2 load steps. Play!.js has no deep link for a file, so
+   Play must not land on its info page: big Step 1 download first,
+   embedded player opens only after that (or "already have it"),
+   Step 2 names the Choose File picker + Downloads, full-screen
+   option present. Driven for real in a fake DOM. */
+ok(html.includes("Play!.js info page") && html.includes("Choose File"),
+   "help explains PS2 info page + 3 steps");
+ok(player.includes("no URL/hash parameter"), "deep-link research noted in code");
+ok(read("css/player.css").includes(".ps2-download"), "prominent PS2 download css");
+ok(read("css/player.css").includes("touch-action:pan-y"),
+   "PS2 wrap/frame scrollable on phones");
+async function ps2StepsTests() {
+  const vm = require("vm");
+  function mkEl(tag) {
+    return { tag, children: [], hidden: false, textContent: "",
+      className: "", style: {}, _h: {}, attrs: {},
+      appendChild(c) { this.children.push(c); return c; },
+      addEventListener(ev, fn) { this._h[ev] = fn; },
+      setAttribute(k, v) { this.attrs[k] = v; },
+      scrollIntoView() {} };
+  }
+  const els = {};
+  ["player","player-name","player-system","player-warn","player-stage",
+   "player-status","player-status-title","player-status-msg",
+   "player-retry","player-spinner"].forEach((id) => {
+     els[id] = mkEl("div"); els[id].id = id; els[id].hidden = true; });
+  const win = { PF_systemById: () => ({ id: "ps2", name: "Playstation 2",
+      full: "PlayStation 2", core: "playjs", status: "experimental",
+      experimental: true, threads: false, bios: false }),
+    PFLibrary: { markPlayed() {} } };
+  const document = { getElementById: (id) => els[id] || null,
+    createElement: (tag) => mkEl(tag),
+    body: { style: {}, appendChild() {} }, addEventListener() {} };
+  const ctx = vm.createContext({ window: win, document, console,
+    setTimeout, clearTimeout,
+    URL: { createObjectURL: () => "blob:fake", revokeObjectURL() {} } });
+  vm.runInContext(player, ctx);
+  win.PFPlayer.play({ title: "My Game", system: "ps2",
+    fileName: "my-game.iso", blob: new Blob([new Uint8Array([1])]) });
+  const all = [];
+  (function walk(e) { all.push(e); e.children.forEach(walk); })(els["player-stage"]);
+  const byClass = (c) => all.find((e) => e.className.includes(c));
+  const text = all.map((e) => e.textContent).join(" | ");
+  ok(text.includes("Load My Game in 3 steps"), "PS2 steps heading");
+  ok(text.includes("Choose File") && text.includes("Downloads"),
+     "Step 2 names picker + Downloads");
+  ok(text.includes("scroll up inside the player"),
+     "Step 2 covers info-page-only view");
+  ok(els["player-warn"].textContent.includes("isn't loaded until"),
+     "warn says info page != loaded game");
+  const dl = byClass("ps2-download");
+  ok(dl && dl.textContent.includes("Step 1: Download my-game.iso"),
+     "big Step 1 download names the file");
+  ok(dl.download === "my-game.iso" && dl.href === "blob:fake",
+     "download hands back own file");
+  const frame = byClass("ps2-frame");
+  ok(frame.hidden === true && !frame.src,
+     "player not loaded before Step 1 (no info-page landing)");
+  const full = all.find((e) => e.textContent.includes("full-screen"));
+  ok(full && full.href === "https://playjs.purei.org/" &&
+     full.target === "_blank", "full-screen Play!.js option");
+  dl._h.click(); /* Step 1 done -> player opens, Step 2 highlighted */
+  ok(frame.hidden === false && frame.src === "https://playjs.purei.org/",
+     "player opens after download click");
+  const status = byClass("ps2-status");
+  ok(status.textContent.includes("Step 2 of 3") &&
+     status.textContent.includes("my-game.iso"),
+     "status advances to Step 2 with file name");
+  const active = all.filter((e) => e.className === "ps2-active");
+  ok(active.length === 1 && active[0].textContent.includes("Choose File"),
+     "Step 2 highlighted after download");
+}
+
+Promise.all([storeFallbackTests(), playerFallbackTests(), ps2StepsTests()]).then(() => {
   console.log("ALL TESTS PASSED (" + n + " checks)");
 }).catch((e) => { console.error(e); process.exit(1); });
