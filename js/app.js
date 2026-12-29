@@ -20,41 +20,96 @@
     discord.hidden = false;
   }
 
-  /* filter chips */
+  /* filter chips: All + only systems you actually have games for
+     (105 chips would bury the library). */
   var chips = document.getElementById("filter-chips");
-  [{ id: "all", name: "All" }].concat(window.PF_SYSTEMS).forEach(function (sys, i) {
-    var b = document.createElement("button");
-    b.className = "chip" + (i === 0 ? " on" : "");
-    b.textContent = sys.name;
-    b.addEventListener("click", function () {
-      chips.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("on"); });
-      b.classList.add("on");
-      window.PFLibrary.setFilter(sys.id);
+  function renderChips(games) {
+    var present = {};
+    (games || []).forEach(function (g) { present[g.system] = true; });
+    var current = window.PFLibrary.getFilter();
+    chips.innerHTML = "";
+    [{ id: "all", name: "All" }].concat(
+      window.PF_SYSTEMS.filter(function (s) { return present[s.id]; })
+    ).forEach(function (sys) {
+      var b = document.createElement("button");
+      b.className = "chip" + (sys.id === current ? " on" : "");
+      b.textContent = sys.name;
+      b.addEventListener("click", function () {
+        window.PFLibrary.setFilter(sys.id);
+      });
+      chips.appendChild(b);
     });
-    chips.appendChild(b);
-  });
+  }
+  window.PFLibrary.setOnChange(renderChips);
+  renderChips([]);
   document.getElementById("search").addEventListener("input", function (e) {
     window.PFLibrary.setQuery(e.target.value.trim());
   });
 
-  /* systems grid */
+  /* systems catalog: every shelf, searchable, honest status tags */
   var sg = document.getElementById("systems-grid");
-  window.PF_SYSTEMS.forEach(function (sys) {
-    var d = document.createElement("div");
-    d.className = "system-card";
-    d.innerHTML =
-      '<div class="sys-icon"><svg width="52" height="38" viewBox="0 0 52 38" aria-hidden="true">' +
-      '<rect x="2" y="8" width="48" height="24" rx="12" fill="' + sys.color + '"/>' +
-      '<path d="M14 15v10M9 20h10" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>' +
-      '<circle cx="38" cy="17" r="3" fill="#fff"/><circle cx="44" cy="23" r="3" fill="#fde68a"/></svg></div>' +
-      "<h3>" + esc(sys.name) + "</h3><p>" + esc(sys.note) + "</p>" +
-      (sys.experimental ? '<span class="exp-tag">EXPERIMENTAL</span>' : "");
-    d.addEventListener("click", function () {
-      window.PFLibrary.setFilter(sys.id);
-      document.getElementById("library").scrollIntoView({ behavior: "smooth" });
+  var sysQuery = "", sysStatus = "all";
+  var counts = window.PF_COUNTS;
+  document.getElementById("systems-count").textContent =
+    counts.total + " systems · " + counts.playable + " playable in the browser · " +
+    counts.experimental + " experimental · " + counts.shelf +
+    " shelf-only (no browser core yet)";
+  function statusTag(sys) {
+    if (sys.status === "playable") return '<span class="status-tag ok">PLAYABLE</span>';
+    if (sys.status === "experimental") return '<span class="exp-tag">EXPERIMENTAL</span>';
+    return '<span class="status-tag shelf">NO BROWSER CORE</span>';
+  }
+  function renderSystems() {
+    sg.innerHTML = "";
+    var list = window.PF_SYSTEMS.filter(function (sys) {
+      return (sysStatus === "all" || sys.status === sysStatus) &&
+        (sys.name + " " + sys.full).toLowerCase().indexOf(sysQuery) !== -1;
     });
-    sg.appendChild(d);
+    if (!list.length) {
+      sg.innerHTML = '<p class="empty">No systems match that search.</p>';
+      return;
+    }
+    list.forEach(function (sys) {
+      var d = document.createElement("div");
+      d.className = "system-card";
+      d.innerHTML =
+        '<div class="sys-icon"><svg width="52" height="38" viewBox="0 0 52 38" aria-hidden="true">' +
+        '<rect x="2" y="8" width="48" height="24" rx="12" fill="' + sys.color + '"/>' +
+        '<path d="M14 15v10M9 20h10" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/>' +
+        '<circle cx="38" cy="17" r="3" fill="#fff"/><circle cx="44" cy="23" r="3" fill="#fde68a"/></svg></div>' +
+        "<h3>" + esc(sys.name) + "</h3><p>" + esc(sys.note) + "</p>" +
+        '<p class="sys-exts">' + esc(sys.exts.map(function (e) { return "." + e; }).join(" ")) + "</p>" +
+        statusTag(sys) +
+        '<div class="card-actions sys-actions">' +
+        '<button class="btn btn-ghost sys-view" type="button">View shelf</button>' +
+        '<button class="btn btn-primary sys-add" type="button">+ Add games</button></div>';
+      d.querySelector(".sys-view").addEventListener("click", function () {
+        window.PFLibrary.setFilter(sys.id);
+        document.getElementById("library").scrollIntoView({ behavior: "smooth" });
+      });
+      d.querySelector(".sys-add").addEventListener("click", function () {
+        window.PFLibrary.setPendingSystem(sys.id);
+        window.PFLibrary.setFilter(sys.id);
+        document.getElementById("file-picker").click();
+      });
+      sg.appendChild(d);
+    });
+  }
+  document.getElementById("systems-search").addEventListener("input", function (e) {
+    sysQuery = e.target.value.trim().toLowerCase();
+    renderSystems();
   });
+  document.querySelectorAll("#systems-status .chip").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll("#systems-status .chip").forEach(function (c) {
+        c.classList.remove("on");
+      });
+      b.classList.add("on");
+      sysStatus = b.getAttribute("data-status");
+      renderSystems();
+    });
+  });
+  renderSystems();
 
   /* homebrew shelf */
   var hg = document.getElementById("homebrew-grid");
@@ -77,7 +132,11 @@
 
   /* adding games */
   var picker = document.getElementById("file-picker");
-  function openPicker() { picker.click(); }
+  function openPicker() {
+    var f = window.PFLibrary.getFilter();
+    window.PFLibrary.setPendingSystem(f && f !== "all" ? f : null);
+    picker.click();
+  }
   document.getElementById("add-btn").addEventListener("click", openPicker);
   document.getElementById("hero-add-btn").addEventListener("click", openPicker);
   var dz = document.getElementById("dropzone");
@@ -91,6 +150,8 @@
   });
   function handle(files) {
     if (!files || !files.length) return;
+    var f = window.PFLibrary.getFilter();
+    if (f && f !== "all") window.PFLibrary.setPendingSystem(f);
     toast("Adding games…");
     window.PFLibrary.addFiles(files).then(function (r) {
       var msg = r.added ? "Added " + r.added + " game" + (r.added > 1 ? "s" : "") + " to your library."
