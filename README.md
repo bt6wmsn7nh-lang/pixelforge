@@ -1,7 +1,7 @@
 # PixelForge
 
 A Backbone-style retro game library website with **105 system shelves**
-(v1.2.0): DS, PSP, GBA, PS2, SNES, GameCube, Wii, PS1, N64, NES, Genesis,
+(v1.3.0): DS, PSP, GBA, PS2, SNES, GameCube, Wii, PS1, N64, NES, Genesis,
 GBC, GB, Dreamcast, Xbox, MAME, Saturn, Atari, Neo Geo, ZX Spectrum,
 Amiga, CPC, C64, TG16, CPS and dozens more.
 
@@ -23,6 +23,10 @@ Amiga, CPC, C64, TG16, CPS and dozens more.
 
 - Add game files you own (picker or drag-and-drop, `.zip` supported).
   Files are stored in your browser (IndexedDB) and **never uploaded**.
+  If a browser blocks IndexedDB (private tabs, in-app webviews),
+  PixelForge falls back to localStorage for small games, then to
+  this-visit memory: games still add and play, a yellow note in
+  Your library explains they may not be saved (v1.3.0).
 - Play auto-runs on Play, with touch controls, keyboard, controller,
   save states and fullscreen (EmulatorJS cores).
 - Free homebrew shelf links to makers. **No copyrighted ROMs are hosted.**

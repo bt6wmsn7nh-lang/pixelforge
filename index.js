@@ -10,7 +10,7 @@ http.createServer((req, res) => {
   let urlPath = decodeURIComponent(req.url.split("?")[0]);
   if (urlPath === "/healthz") {
     res.writeHead(200, { "Content-Type": "application/json" });
-    return res.end(JSON.stringify({ ok: true, app: "PixelForge", version: "v1.2.0" }));
+    return res.end(JSON.stringify({ ok: true, app: "PixelForge", version: "v1.3.0" }));
   }
   if (urlPath === "/") urlPath = "/index.html";
   const file = path.normalize(path.join(ROOT, urlPath));
