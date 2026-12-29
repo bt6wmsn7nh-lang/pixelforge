@@ -1,7 +1,7 @@
 # PixelForge
 
 A Backbone-style retro game library website with **105 system shelves**
-(v1.3.0): DS, PSP, GBA, PS2, SNES, GameCube, Wii, PS1, N64, NES, Genesis,
+(v1.4.0): DS, PSP, GBA, PS2, SNES, GameCube, Wii, PS1, N64, NES, Genesis,
 GBC, GB, Dreamcast, Xbox, MAME, Saturn, Atari, Neo Geo, ZX Spectrum,
 Amiga, CPC, C64, TG16, CPS and dozens more.
 
@@ -29,6 +29,16 @@ Amiga, CPC, C64, TG16, CPS and dozens more.
   Your library explains they may not be saved (v1.3.0).
 - Play auto-runs on Play, with touch controls, keyboard, controller,
   save states and fullscreen (EmulatorJS cores).
+- Black-screen fix (v1.4.0): the player overlay's `display:flex` was
+  overriding its `hidden` attribute, so an empty black player covered
+  the site on load (Brave/iPhone). `[hidden]` now always wins. Loading
+  shows a visible status panel (loading / ready / error + Retry), the
+  EmulatorJS loader falls back to a jsDelivr mirror
+  (EmulatorJS@4.2.3; cores still come from the official CDN via
+  EmulatorJS's own failsafe), a 75s start timeout turns a hung core
+  into a readable error with Brave Shields instructions, and blocked
+  IndexedDB disables EmulatorJS databases so its core cache can't
+  hang the start.
 - Free homebrew shelf links to makers. **No copyrighted ROMs are hosted.**
 - PSP needs browser threads: the included server sends COOP/COEP headers;
   on plain static hosts PSP likely won't start and is labelled experimental.

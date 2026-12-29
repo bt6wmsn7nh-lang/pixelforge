@@ -8,10 +8,10 @@
 <meta name="theme-color" content="#0b0721">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/base.css?v=1.3">
-<link rel="stylesheet" href="css/library.css?v=1.3">
-<link rel="stylesheet" href="css/player.css?v=1.3">
-<link rel="stylesheet" href="css/responsive.css?v=1.3">
+<link rel="stylesheet" href="css/base.css?v=1.4">
+<link rel="stylesheet" href="css/library.css?v=1.4">
+<link rel="stylesheet" href="css/player.css?v=1.4">
+<link rel="stylesheet" href="css/responsive.css?v=1.4">
 </head>
 <body>
 <header class="topbar">
@@ -96,6 +96,8 @@
       <p>Nowhere. Files are stored in this browser on this device and never uploaded. Clearing site data removes them, so keep your originals. If your browser blocks library storage (private tabs and some in-app browsers do), PixelForge falls back to small backup storage, or keeps games for this visit only so they still play — a yellow note in Your library tells you which. Opening PixelForge in Safari or Chrome, not a private tab, saves your library properly.</p></details>
     <details><summary>Controls</summary>
       <p>Keyboard: arrows move, Z/X are B/A, Enter is Start, Shift is Select. Touch controls appear on phones. Bluetooth/USB controllers work — press a button after the game starts. Save states, fullscreen and remapping are in the player menu.</p></details>
+    <details><summary>The game shows a black screen</summary>
+      <p>PixelForge now shows a loading panel with a Retry button instead of a silent black screen, and automatically tries a backup mirror if the emulator download is blocked. On Brave, Shields can block that download: tap the lion (Shields) icon in the address bar and turn Shields down for this site, then Retry. Safari or Chrome work too. First load of a system downloads its emulator core, which can take a while on phone data; after that it's cached. If a game still won't start, check the file matches the system shelf you added it to.</p></details>
     <details><summary>PSP says experimental — why?</summary>
       <p>The PSP core needs browser multi-threading, which needs special server headers (COOP/COEP) and a strong device. On hosts without those headers PSP games likely won't start; where they do, expect slowdowns. The cartridge systems run full speed almost anywhere.</p></details>
     <details><summary>PS2 says experimental — why?</summary>
@@ -120,6 +122,12 @@
   </div>
   <p id="player-warn" class="player-warn" hidden></p>
   <div id="player-stage" class="player-stage"><div id="game"></div></div>
+  <div id="player-status" class="player-status" role="status" aria-live="polite" hidden>
+    <div id="player-spinner" class="player-spinner" aria-hidden="true"></div>
+    <h3 id="player-status-title">Loading…</h3>
+    <p id="player-status-msg"></p>
+    <button id="player-retry" class="btn btn-primary" type="button" hidden>Retry</button>
+  </div>
   <p class="player-help muted">Controls — Arrows/D-pad move · Z = B · X = A · A/S = L/R · Enter = Start · Shift = Select · Touch buttons show on screen · Controller: press any button · Save states in the player menu</p>
 </div>
 
@@ -128,10 +136,10 @@
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="js/config.js?v=1.3"></script>
-<script src="js/store.js?v=1.3"></script>
-<script src="js/library.js?v=1.3"></script>
-<script src="js/player.js?v=1.3"></script>
-<script src="js/app.js?v=1.3"></script>
+<script src="js/config.js?v=1.4"></script>
+<script src="js/store.js?v=1.4"></script>
+<script src="js/library.js?v=1.4"></script>
+<script src="js/player.js?v=1.4"></script>
+<script src="js/app.js?v=1.4"></script>
 </body>
 </html>
