@@ -78,11 +78,75 @@ ok(player.includes("playjs.purei.org"), "ps2 playjs embed");
 ok(player.includes("Download my game file"), "ps2 file handoff honest");
 ok(read("js/library.js").includes("could be PSP or PS2"), "iso/cso system picker");
 ok(read("css/player.css").includes(".ps2-frame"), "ps2 frame css");
-ok(config.includes("v1.2.0"), "version 1.2");
+ok(config.includes("v1.3.0"), "version 1.3");
 const lib = read("js/library.js");
 ok(lib.includes("JSZip"), "zip support");
-ok(read("js/store.js").includes("indexedDB"), "on-device storage");
+const storeSrc = read("js/store.js");
+ok(storeSrc.includes("indexedDB"), "on-device storage");
+ok(html.includes("storage-note"), "storage fallback banner");
+ok(!read("js/app.js").includes("storage unavailable"), "no dead-end storage toast");
+ok(read("js/app.js").includes("showStorageNotice"), "fallback notice wired");
+ok(html.includes("?v=1.3") && !html.includes("?v=1.2"), "cache-bust 1.3");
+
+/* v1.3.0: storage fallback for real — no IndexedDB.
+   localStorage saves small games; blocked localStorage = memory,
+   games still add/play this visit and notice() explains. */
+async function storeFallbackTests() {
+  const vm = require("vm");
+  function loadStore(win) {
+    const ctx = vm.createContext(Object.assign(
+      { window: win, console, setTimeout, clearTimeout, btoa, atob, Blob, Promise }, {}));
+    vm.runInContext(storeSrc, ctx);
+    return win.PFStore;
+  }
+  const game = (id) => ({ id, title: "T" + id, system: "nes", fileName: id + ".nes",
+    size: 4, blob: new Blob([new Uint8Array([1, 2, 3, 4])]),
+    favorite: false, lastPlayed: 0, added: 1 });
+
+  /* fallback 1: localStorage */
+  const backing = {};
+  const fakeLs = { getItem: (k) => (k in backing ? backing[k] : null),
+    setItem: (k, v) => { backing[k] = String(v); },
+    removeItem: (k) => { delete backing[k]; } };
+  let store = loadStore({ localStorage: fakeLs }); /* no indexedDB */
+  await store.put(game("a"));
+  ok(store.mode() === "localstorage", "falls back to localStorage, got " + store.mode());
+  let all = await store.all();
+  ok(all.length === 1 && all[0].blob.size === 4, "localStorage game round-trips");
+  ok(store.notice().includes("small backup storage"), "localStorage notice clear");
+  /* reload: new store instance reads it back */
+  store = loadStore({ localStorage: fakeLs });
+  all = await store.all();
+  ok(all.length === 1 && all[0].id === "a", "localStorage survives reload");
+  await store.remove("a");
+  ok((await store.all()).length === 0, "localStorage remove works");
+
+  /* fallback 2: everything blocked -> memory, still plays */
+  const blockedLs = { getItem: () => { throw new Error("blocked"); },
+    setItem: () => { throw new Error("blocked"); },
+    removeItem: () => { throw new Error("blocked"); } };
+  store = loadStore({ localStorage: blockedLs,
+    indexedDB: { open: () => { throw new Error("blocked"); } } });
+  await store.put(game("b")); /* must not reject */
+  ok(store.mode() === "memory", "falls back to memory, got " + store.mode());
+  all = await store.all();
+  ok(all.length === 1 && all[0].blob.size === 4, "memory game playable this visit");
+  ok(store.notice().includes("play this visit only"), "memory notice clear");
+  ok(store.notice().includes("Safari or Chrome"), "memory notice says the fix");
+  await store.remove("b");
+  ok((await store.all()).length === 0, "memory remove works");
+
+  /* quota: localStorage too small -> memory keeps the game */
+  const tinyLs = { getItem: () => null, removeItem: () => {},
+    setItem: (k, v) => { if (v.length > 50) throw new Error("quota"); } };
+  store = loadStore({ localStorage: tinyLs });
+  await store.put(game("c")); /* must not reject */
+  ok((await store.all()).length === 1, "quota-full game kept in memory");
+  ok(store.notice().includes("won't be saved"), "quota notice clear");
+}
 ok(read("index.js").includes("Cross-Origin-Opener-Policy"), "COOP for PSP");
 ok(read("assets/logo.svg").includes("PixelForge logo"), "custom logo");
 JSON.parse(read("package.json")); JSON.parse(read("manifest.webmanifest")); n += 2;
-console.log("ALL TESTS PASSED (" + n + " checks)");
+storeFallbackTests().then(() => {
+  console.log("ALL TESTS PASSED (" + n + " checks)");
+}).catch((e) => { console.error(e); process.exit(1); });
