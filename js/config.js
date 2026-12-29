@@ -2,7 +2,7 @@
 window.PF_VERSION = "v1.2.0";
 /* Paste the PixelForge Discord invite here when the server exists.
    Empty = Discord button hidden. */
-window.PF_DISCORD_INVITE = "";
+window.PF_DISCORD_INVITE = "https://discord.gg/TdgebjEhfW";
 
 /* Every system in the catalog Jeffery pointed at (105 shelves).
    core = EmulatorJS system id that plays in the browser, "playjs" for the
