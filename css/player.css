@@ -7,8 +7,22 @@
 .player-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#000;position:relative;touch-action:none}
 .player-stage #game{width:100%;height:100%}
 .player-help{text-align:center;padding:8px 12px;padding-bottom:max(8px,env(safe-area-inset-bottom));margin:0;font-size:13px;border-top:1px solid var(--line);background:#0b0721}
-.ps2-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;height:100%;padding:10px;box-sizing:border-box}
-.ps2-frame{flex:1;width:100%;min-height:0;border:1px solid var(--line);border-radius:12px;background:#fff}
+/* PS2 steps (v1.5.0): Play!.js has no deep link for a file, so the
+   download must be unmissable and the steps explicit, or the user
+   lands on its info page with no game loaded. The wrap scrolls
+   (touch-action pan-y overrides the stage's none) so the picker
+   inside the embedded player is reachable on phones. */
+.ps2-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;height:100%;padding:10px;box-sizing:border-box;overflow-y:auto;touch-action:pan-y}
+.ps2-wrap.shelf-only{justify-content:center}
+.ps2-steps{flex:none;width:min(680px,100%);background:var(--card);border:1px solid var(--violet);border-radius:16px;padding:16px 18px;box-sizing:border-box}
+.ps2-steps h3{margin:0 0 10px;font-size:19px}
+.ps2-step-list{margin:0 0 14px;padding-left:24px;color:var(--muted);font-size:15px;line-height:1.5}
+.ps2-step-list li{margin:0 0 8px;padding:6px 8px;border-radius:10px}
+.ps2-step-list li.ps2-active{background:rgba(124,58,237,.22);color:var(--text);outline:1px solid var(--violet)}
+.ps2-download{display:flex;width:100%;justify-content:center;text-align:center;min-height:60px;padding:16px 20px;font-size:18px;box-sizing:border-box;overflow-wrap:anywhere}
+.ps2-status{margin:12px 0 0;font-weight:700;color:#fde68a;line-height:1.45}
+.ps2-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.ps2-frame{flex:1 0 420px;width:100%;min-height:420px;border:1px solid var(--line);border-radius:12px;background:#fff;touch-action:pan-y}
 /* Visible loading/error panel: a game must never sit on a silent
    black screen. Sits over the stage; only the Retry button takes taps
    so it can't block the emulator's own start screen. */
