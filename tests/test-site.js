@@ -78,7 +78,7 @@ ok(player.includes("playjs.purei.org"), "ps2 playjs embed");
 ok(player.includes("Download my game file"), "ps2 file handoff honest");
 ok(read("js/library.js").includes("could be PSP or PS2"), "iso/cso system picker");
 ok(read("css/player.css").includes(".ps2-frame"), "ps2 frame css");
-ok(config.includes("v1.3.0"), "version 1.3");
+ok(config.includes("v1.4.0"), "version 1.4");
 const lib = read("js/library.js");
 ok(lib.includes("JSZip"), "zip support");
 const storeSrc = read("js/store.js");
@@ -86,7 +86,7 @@ ok(storeSrc.includes("indexedDB"), "on-device storage");
 ok(html.includes("storage-note"), "storage fallback banner");
 ok(!read("js/app.js").includes("storage unavailable"), "no dead-end storage toast");
 ok(read("js/app.js").includes("showStorageNotice"), "fallback notice wired");
-ok(html.includes("?v=1.3") && !html.includes("?v=1.2"), "cache-bust 1.3");
+ok(html.includes("?v=1.4") && !html.includes("?v=1.3"), "cache-bust 1.4");
 
 /* v1.3.0: storage fallback for real — no IndexedDB.
    localStorage saves small games; blocked localStorage = memory,
@@ -144,9 +144,96 @@ async function storeFallbackTests() {
   ok((await store.all()).length === 1, "quota-full game kept in memory");
   ok(store.notice().includes("won't be saved"), "quota notice clear");
 }
+/* v1.4.0: black-screen fix. Root cause was .player{display:flex}
+   overriding [hidden], so the empty player covered the site on load.
+   [hidden] must win globally; loading/error/retry must be visible;
+   loader must fall back to the jsDelivr mirror; blocked IndexedDB
+   must not hang EmulatorJS. */
+ok(read("css/base.css").includes("[hidden]{display:none!important}"),
+   "[hidden] wins over display:flex (black overlay root cause)");
+ok(read("css/player.css").includes(".player[hidden]"), "player hidden rule");
+ok(html.includes('id="player" class="player" hidden'), "player starts hidden");
+ok(html.includes("player-status") && html.includes("player-retry") &&
+   html.includes("player-spinner"), "visible loading/error/retry panel");
+ok(html.includes("black screen") && html.includes("Shields"),
+   "help explains black screen + Brave Shields");
+ok(player.includes("cdn.jsdelivr.net/gh/EmulatorJS/EmulatorJS@4.2.3"),
+   "jsDelivr mirror fallback");
+ok(player.includes("failOrFallback") && player.includes("didn't start"),
+   "loader failure -> fallback/error, never silent black");
+ok(player.includes("EJS_onGameStart") && player.includes("hideStatus"),
+   "status hides when game actually starts");
+ok(player.includes("EJS_ready"), "ready state shown");
+ok(player.includes("75000"), "75s start timeout");
+ok(player.includes("EJS_disableDatabases") && player.includes("probeDatabases"),
+   "blocked IndexedDB can't hang EmulatorJS core cache");
+ok(player.includes("Shields"), "error panel gives Brave Shields fix");
+ok(read("css/player.css").includes("touch-action:none"), "touch stage");
+ok(read("css/player.css").includes("100dvh"), "phone viewport height");
 ok(read("index.js").includes("Cross-Origin-Opener-Policy"), "COOP for PSP");
 ok(read("assets/logo.svg").includes("PixelForge logo"), "custom logo");
 JSON.parse(read("package.json")); JSON.parse(read("manifest.webmanifest")); n += 2;
-storeFallbackTests().then(() => {
+
+/* v1.4.0: player loader fallback for real — primary CDN error must
+   switch to the jsDelivr mirror with a visible status, a second
+   error must show the error panel + Retry (never silent black), and
+   game start must hide the panel. */
+async function playerFallbackTests() {
+  const vm = require("vm");
+  const els = {};
+  const mk = (id) => (els[id] = { id, hidden: true, textContent: "",
+    innerHTML: "", style: {}, _h: {},
+    addEventListener(ev, fn) { this._h[ev] = fn; },
+    appendChild() {}, remove() {} });
+  ["player","player-name","player-system","player-warn","player-stage",
+   "player-status","player-status-title","player-status-msg",
+   "player-retry","player-spinner"].forEach(mk);
+  els["player-retry"].hidden = true;
+  const scripts = [];
+  const win = { PF_systemById: (id) => ({ id, name: "NES",
+      full: "Nintendo Entertainment System", core: "nes",
+      status: "playable", experimental: false, threads: false, bios: false }),
+    PFLibrary: { markPlayed() {} } };
+  const document = { getElementById: (id) => els[id] || null,
+    createElement: () => { const s = { remove() {} }; scripts.push(s); return s; },
+    body: { style: {}, appendChild() {} }, addEventListener() {} };
+  const ctx = vm.createContext({ window: win, document, console,
+    setTimeout, clearTimeout,
+    URL: { createObjectURL: () => "blob:fake", revokeObjectURL() {} } });
+  vm.runInContext(player, ctx);
+  const game = { title: "Test Game", system: "nes",
+    blob: new Blob([new Uint8Array([1, 2, 3])]) };
+  win.PFPlayer.play(game);
+  ok(els["player"].hidden === false, "player opens on Play");
+  ok(els["player-status"].hidden === false, "loading panel visible, not black");
+  ok(els["player-status-title"].textContent.includes("Loading Test Game"),
+     "loading panel names the game");
+  ok(scripts.length === 1 &&
+     scripts[0].src.includes("cdn.emulatorjs.org"), "primary CDN first");
+  ok(win.EJS_disableDatabases === true,
+     "no IndexedDB -> EmulatorJS databases disabled");
+  scripts[0].onerror(); /* primary blocked (Brave Shields style) */
+  ok(scripts.length === 2 &&
+     scripts[1].src.includes("cdn.jsdelivr.net"), "falls back to jsDelivr mirror");
+  ok(els["player-status"].hidden === false, "fallback status visible");
+  scripts[1].onerror(); /* mirror also blocked */
+  ok(els["player-status-title"].textContent.includes("didn't start"),
+     "error panel shown after both CDNs fail");
+  ok(els["player-status-msg"].textContent.includes("Shields"),
+     "error panel gives Brave Shields fix");
+  ok(els["player-retry"].hidden === false, "Retry button visible on error");
+  els["player-retry"]._h.click(); /* Retry restarts from primary */
+  ok(scripts.length === 3 &&
+     scripts[2].src.includes("cdn.emulatorjs.org"), "Retry restarts loader");
+  win.EJS_ready();
+  ok(els["player-status-title"].textContent.includes("ready"),
+     "ready state shown");
+  win.EJS_onGameStart();
+  ok(els["player-status"].hidden === true, "panel hides when game starts");
+  win.PFPlayer.stop();
+  ok(els["player"].hidden === true, "stop hides player");
+}
+
+Promise.all([storeFallbackTests(), playerFallbackTests()]).then(() => {
   console.log("ALL TESTS PASSED (" + n + " checks)");
 }).catch((e) => { console.error(e); process.exit(1); });
