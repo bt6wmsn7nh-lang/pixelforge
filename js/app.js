@@ -154,11 +154,13 @@
     if (f && f !== "all") window.PFLibrary.setPendingSystem(f);
     toast("Adding games…");
     window.PFLibrary.addFiles(files).then(function (r) {
-      var msg = r.added ? "Added " + r.added + " game" + (r.added > 1 ? "s" : "") + " to your library."
+      var msg = r.added ? "Added " + r.added + " game" + (r.added > 1 ? "s" : "") +
+        (window.PFStore.mode() === "memory" ? " — press Play, they work this visit." : " to your library.")
         : "No supported game files found.";
       if (r.skipped) msg += " Skipped " + r.skipped + " unsupported file" + (r.skipped > 1 ? "s" : "") + ".";
+      showStorageNotice();
       toast(msg);
-    }).catch(function () { toast("Couldn't add those files — storage may be full."); });
+    }).catch(function () { toast("Couldn't read those files. Try adding them again."); });
   }
   dz.addEventListener("drop", function (e) { handle(e.dataTransfer.files); });
   picker.addEventListener("change", function () { handle(picker.files); picker.value = ""; });
@@ -174,7 +176,14 @@
         !document.fullscreenElement) window.PFPlayer.stop();
   });
 
-  window.PFLibrary.refresh().catch(function () {
-    toast("Library storage unavailable in this browser.");
-  });
+  /* Storage fallback: if this browser blocked IndexedDB, games still
+     add and play (backup storage or this-visit memory). Say so plainly
+     in a banner that stays, not a dead-end toast. */
+  function showStorageNotice() {
+    var note = document.getElementById("storage-note");
+    var msg = window.PFStore.notice();
+    note.hidden = !msg;
+    if (msg) note.textContent = "⚠ " + msg;
+  }
+  window.PFLibrary.refresh().then(showStorageNotice, showStorageNotice);
 })();

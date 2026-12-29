@@ -50,11 +50,11 @@ window.PFLibrary = (function () {
     });
     el.querySelector(".fav").addEventListener("click", function () {
       game.favorite = !game.favorite;
-      window.PFStore.put(game).then(render);
+      window.PFStore.put(game).then(render, render);
     });
     el.querySelector(".btn-danger").addEventListener("click", function () {
       if (confirm('Remove "' + game.title + '" from this device? Your original file is untouched.')) {
-        window.PFStore.remove(game.id).then(refresh);
+        window.PFStore.remove(game.id).then(refresh, refresh);
       }
     });
     return el;
@@ -184,7 +184,7 @@ window.PFLibrary = (function () {
     setQuery: function (q) { query = q.toLowerCase(); render(); },
     markPlayed: function (game) {
       game.lastPlayed = Date.now();
-      return window.PFStore.put(game).then(refresh);
+      return window.PFStore.put(game).then(refresh, refresh);
     }
   };
 })();
