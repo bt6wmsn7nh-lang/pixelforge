@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PixelForge — your retro game library</title>
+<meta name="description" content="PixelForge: a Backbone-style library for NES, SNES, Game Boy, Game Boy Color, GBA and PSP games you own, plus free homebrew. Your games stay on your device.">
+<meta name="theme-color" content="#0b0721">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/base.css?v=1.0">
+<link rel="stylesheet" href="css/library.css?v=1.0">
+<link rel="stylesheet" href="css/player.css?v=1.0">
+<link rel="stylesheet" href="css/responsive.css?v=1.0">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#top" aria-label="PixelForge home">
+    <img class="brand-logo" src="assets/logo.svg" alt="" width="46" height="46">
+    <span class="brand-name">Pixel<span>Forge</span></span>
+  </a>
+  <nav class="topnav" aria-label="Main">
+    <a href="#library">Library</a>
+    <a href="#homebrew">Free homebrew</a>
+    <a href="#systems">Systems</a>
+    <a href="#help">Help</a>
+  </nav>
+  <div class="top-actions">
+    <a id="discord-btn" class="btn btn-discord" href="#" target="_blank" rel="noopener" hidden>Discord</a>
+    <button id="add-btn" class="btn btn-primary" type="button">+ Add games</button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <img class="hero-logo" src="assets/logo.svg" alt="PixelForge logo" width="104" height="104">
+    <h1>Your games. Forged to play.</h1>
+    <p class="hero-sub">A Backbone-style library for <strong>NES · SNES · Game Boy · Game Boy Color · GBA · PSP</strong>.
+    Add game files you own — they stay on your device, never uploaded — and play with touch, keyboard, or a controller.</p>
+    <div class="hero-actions">
+      <button id="hero-add-btn" class="btn btn-primary btn-big" type="button">Add your games</button>
+      <a class="btn btn-ghost btn-big" href="#homebrew">Get free homebrew</a>
+    </div>
+    <p class="hero-note">PixelForge hosts no copyrighted ROMs. Only add games you have the right to play.</p>
+  </section>
+
+  <section id="continue-section" class="shelf" hidden>
+    <h2>Continue playing</h2>
+    <div id="continue-row" class="card-row"></div>
+  </section>
+
+  <section id="favorites-section" class="shelf" hidden>
+    <h2>Favorites</h2>
+    <div id="favorites-row" class="card-row"></div>
+  </section>
+
+  <section id="library" class="shelf">
+    <div class="shelf-head">
+      <h2>Your library</h2>
+      <input id="search" type="search" placeholder="Search your games…" aria-label="Search your games">
+    </div>
+    <div id="filter-chips" class="chips" role="tablist" aria-label="Filter by system"></div>
+    <div id="dropzone" class="dropzone" tabindex="0">
+      <p><strong>Drop game files here</strong> or tap Add games</p>
+      <p class="muted">.nes · .sfc · .smc · .gb · .gbc · .gba · .iso · .cso · .pbp · .zip — stored only in this browser</p>
+    </div>
+    <p id="library-empty" class="empty">No games yet. Add a file above, or grab a free homebrew game below.</p>
+    <div id="library-grid" class="card-grid"></div>
+  </section>
+
+  <section id="homebrew" class="shelf">
+    <h2>Free homebrew</h2>
+    <p class="muted">Real games made by indie developers and released free. Download from the maker, then add the file to your library.</p>
+    <div id="homebrew-grid" class="card-grid"></div>
+  </section>
+
+  <section id="systems" class="shelf">
+    <h2>Systems</h2>
+    <div id="systems-grid" class="systems-grid"></div>
+  </section>
+
+  <section id="help" class="shelf help">
+    <h2>Help</h2>
+    <details><summary>Where do my games go?</summary>
+      <p>Nowhere. Files are stored in this browser on this device (IndexedDB) and never uploaded. Clearing site data removes them, so keep your originals.</p></details>
+    <details><summary>Controls</summary>
+      <p>Keyboard: arrows move, Z/X are B/A, Enter is Start, Shift is Select. Touch controls appear on phones. Bluetooth/USB controllers work — press a button after the game starts. Save states, fullscreen and remapping are in the player menu.</p></details>
+    <details><summary>PSP says experimental — why?</summary>
+      <p>The PSP core needs browser multi-threading, which needs special server headers (COOP/COEP) and a strong device. On hosts without those headers PSP games likely won't start; where they do, expect slowdowns. The other five systems run full speed almost anywhere.</p></details>
+    <details><summary>Can I download games here?</summary>
+      <p>No copyrighted ROMs are hosted or linked. The homebrew shelf links to free games from their makers; everything else is files you add yourself.</p></details>
+  </section>
+</main>
+
+<footer class="footer">
+  <img src="assets/logo.svg" alt="" width="30" height="30">
+  <span>PixelForge <span id="version"></span> · Emulation by EmulatorJS (GPL) · Your games never leave your device</span>
+</footer>
+
+<div id="player" class="player" hidden>
+  <div class="player-bar">
+    <button id="player-back" class="btn btn-ghost" type="button">← Library</button>
+    <div class="player-title"><strong id="player-name"></strong><span id="player-system" class="muted"></span></div>
+    <button id="player-full" class="btn btn-ghost" type="button">Fullscreen</button>
+  </div>
+  <p id="player-warn" class="player-warn" hidden></p>
+  <div id="player-stage" class="player-stage"><div id="game"></div></div>
+  <p class="player-help muted">Controls — Arrows/D-pad move · Z = B · X = A · A/S = L/R · Enter = Start · Shift = Select · Touch buttons show on screen · Controller: press any button · Save states in the player menu</p>
+</div>
+
+<input id="file-picker" type="file" multiple hidden
+  accept=".nes,.sfc,.smc,.gb,.gbc,.gba,.iso,.cso,.pbp,.zip">
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="js/config.js?v=1.0"></script>
+<script src="js/store.js?v=1.0"></script>
+<script src="js/library.js?v=1.0"></script>
+<script src="js/player.js?v=1.0"></script>
+<script src="js/app.js?v=1.0"></script>
+</body>
+</html>

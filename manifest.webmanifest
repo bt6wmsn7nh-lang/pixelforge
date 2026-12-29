@@ -1,0 +1,11 @@
+{
+  "name": "PixelForge",
+  "short_name": "PixelForge",
+  "description": "Your retro game library — NES, SNES, Game Boy, GBC, GBA and PSP games you own, plus free homebrew.",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#0b0721",
+  "theme_color": "#0b0721",
+  "icons": [{ "src": "assets/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
