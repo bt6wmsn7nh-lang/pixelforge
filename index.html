@@ -8,10 +8,10 @@
 <meta name="theme-color" content="#0b0721">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="css/base.css?v=1.4">
-<link rel="stylesheet" href="css/library.css?v=1.4">
-<link rel="stylesheet" href="css/player.css?v=1.4">
-<link rel="stylesheet" href="css/responsive.css?v=1.4">
+<link rel="stylesheet" href="css/base.css?v=1.5">
+<link rel="stylesheet" href="css/library.css?v=1.5">
+<link rel="stylesheet" href="css/player.css?v=1.5">
+<link rel="stylesheet" href="css/responsive.css?v=1.5">
 </head>
 <body>
 <header class="topbar">
@@ -100,8 +100,10 @@
       <p>PixelForge now shows a loading panel with a Retry button instead of a silent black screen, and automatically tries a backup mirror if the emulator download is blocked. On Brave, Shields can block that download: tap the lion (Shields) icon in the address bar and turn Shields down for this site, then Retry. Safari or Chrome work too. First load of a system downloads its emulator core, which can take a while on phone data; after that it's cached. If a game still won't start, check the file matches the system shelf you added it to.</p></details>
     <details><summary>PSP says experimental — why?</summary>
       <p>The PSP core needs browser multi-threading, which needs special server headers (COOP/COEP) and a strong device. On hosts without those headers PSP games likely won't start; where they do, expect slowdowns. The cartridge systems run full speed almost anywhere.</p></details>
+    <details><summary>PS2 shows a Play!.js info page — how do I load my game?</summary>
+      <p>That info page ("What is this? …") is Play!.js's start screen — your game is not loaded yet. Play!.js has no link that can receive your file, and browsers cannot pass a local file to another site, so loading is 3 steps: <strong>1)</strong> tap Play on your PS2 game and tap the big <strong>Step 1: Download</strong> button to save your own file; <strong>2)</strong> in the white Play!.js player that opens, tap its <strong>Choose File</strong> picker at the top (scroll up inside the player if you only see the info text) and pick the file you just downloaded from Downloads — on iPhone that's Files → Downloads; <strong>3)</strong> wait for it to load, tap the game screen, and play with a keyboard (arrows = D-pad, Z = Cross, X = Circle, Enter = Start). Play!.js has no touch buttons.</p></details>
     <details><summary>PS2 says experimental — why?</summary>
-      <p>There is no PS2 core in EmulatorJS. PixelForge PS2 uses Play!.js from purei.org, a real PlayStation 2 emulator experiment that runs in the browser with no BIOS file. It supports ISO, CSO, CHD, ISZ, BIN and ELF files you own, plus free homebrew. Because browsers cannot pass your local file to another site, Play shows a download button for your own file and you pick it inside the embedded player. Use recent desktop Chrome or Firefox on a strong computer: many games will run slowly or not boot at all, phones are usually too weak, and multi-GB ISOs may exceed browser storage. For full-speed PS2, a desktop emulator like PCSX2 is still the real answer.</p></details>
+      <p>There is no PS2 core in EmulatorJS. PixelForge PS2 uses Play!.js from purei.org, a real PlayStation 2 emulator experiment that runs in the browser with no BIOS file. It supports ISO, CSO, CHD, ISZ, BIN and ELF files you own, plus free homebrew. Use recent desktop Chrome or Firefox on a strong computer: many games will run slowly or not boot at all, phones are usually too weak, and multi-GB ISOs may exceed browser storage. For full-speed PS2, a desktop emulator like PCSX2 is still the real answer.</p></details>
     <details><summary>What does "no browser core" mean?</summary>
       <p>Every system has a shelf for your own files, but only some have an emulator core that runs in a web browser. Playable systems run here; experimental ones (PSP, PS2, 3DS, CPS3) may be slow or need special server headers; shelf-only systems (GameCube, Wii, Dreamcast, Xbox and many home computers) store your files safely and hand them back for a desktop emulator — PixelForge won't pretend to play them. Some disc systems may also need a BIOS file from your own console.</p></details>
     <details><summary>Can I download games here?</summary>
@@ -136,10 +138,10 @@
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="js/config.js?v=1.4"></script>
-<script src="js/store.js?v=1.4"></script>
-<script src="js/library.js?v=1.4"></script>
-<script src="js/player.js?v=1.4"></script>
-<script src="js/app.js?v=1.4"></script>
+<script src="js/config.js?v=1.5"></script>
+<script src="js/store.js?v=1.5"></script>
+<script src="js/library.js?v=1.5"></script>
+<script src="js/player.js?v=1.5"></script>
+<script src="js/app.js?v=1.5"></script>
 </body>
 </html>

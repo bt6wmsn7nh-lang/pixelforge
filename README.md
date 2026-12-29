@@ -1,7 +1,7 @@
 # PixelForge
 
 A Backbone-style retro game library website with **105 system shelves**
-(v1.4.0): DS, PSP, GBA, PS2, SNES, GameCube, Wii, PS1, N64, NES, Genesis,
+(v1.5.0): DS, PSP, GBA, PS2, SNES, GameCube, Wii, PS1, N64, NES, Genesis,
 GBC, GB, Dreamcast, Xbox, MAME, Saturn, Atari, Neo Geo, ZX Spectrum,
 Amiga, CPC, C64, TG16, CPS and dozens more.
 
@@ -44,10 +44,17 @@ Amiga, CPC, C64, TG16, CPS and dozens more.
   on plain static hosts PSP likely won't start and is labelled experimental.
 - PS2 (v1.1.0): no EmulatorJS PS2 core exists, so PS2 uses the Play!.js
   browser experiment (purei.org, no BIOS; ISO/CSO/CHD/ISZ/BIN/ELF you own
-  or free homebrew). Local files can't be handed across sites, so Play
-  offers your file back to pick inside the embedded player. Desktop
-  Chrome/Firefox + strong device only; many games slow or won't boot.
-  `.iso`/`.cso` adds ask PS2 vs PSP.
+  or free homebrew). Desktop Chrome/Firefox + strong device only; many
+  games slow or won't boot. `.iso`/`.cso` adds ask PS2 vs PSP.
+- PS2 load steps (v1.5.0): Play!.js has no URL/hash/postMessage way to
+  receive a file (researched — its own picker is the only way in), and
+  local files can't be handed across sites, so Play used to land on its
+  "What is this?" info page with no game loaded. Now Play walks 3 steps:
+  big Step 1 download button for your own file, then the embedded player
+  opens and Step 2 points at its Choose File picker (scroll up inside
+  the player; pick from Downloads / iPhone Files → Downloads), then
+  keyboard play (no touch buttons). "Already have the file" and
+  full-screen Play!.js options included.
 
 ## Run
 `node index.js` then open http://localhost:8080 — or host the folder on
